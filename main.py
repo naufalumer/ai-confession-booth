@@ -37,10 +37,14 @@ def check_entry(text: str) -> None:
         raise ValueError("entry must not be only whitespace")
     if text != text.strip():
         raise ValueError("entry must not start or end with whitespace")
-    if text.count(".") != 1 or not text.endswith("."):
-        raise ValueError("entry must be exactly one sentence")
     if "\n" in text:
         raise ValueError("entry must be a single line")
+    # Exactly one sentence: a single sentence terminator, and it must be
+    # the final character. Counting only "." would let a second sentence
+    # ending in "!" or "?" slip through.
+    terminators = sum(text.count(mark) for mark in ".!?")
+    if terminators != 1 or not text.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
 
 
 def main() -> None:
